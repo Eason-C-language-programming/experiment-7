@@ -18,7 +18,49 @@ typedef struct Node {
 	struct Node* next;
 }Node, * LinkedList;
 
-void ListInsert(LinkedList* L, Word w);
+typedef struct {
+	LinkedList head;
+	int length;
+}SortList;
+
+
+// 初始化链表
+void ListInit(SortList* L);
+
+// 插入节点
+void ListInsert(SortList* L, Word w);
+
+// 输入多个单词
+void InputWords(SortList* L);
+
+// 链表排序（主要用于输入多个单词后按照字母顺序排序）
+void SortListByWord(SortList* L);
+
+// 插入单词
+void InsertWord(SortList* L, Word w);
+
+// 显示单词
+void DisplayWords(SortList* L);
+
+// 查找单词
+Word* FindWord(SortList* L, const char* target);
+
+// 删除单词
+void DeleteWord(SortList* L, const char* target);
+
+//保存单词到文件
+void SaveToFile(SortList* L, const char* filename);
+
+// 从文件加载单词
+SortList* LoadFromFile(const char* filename);
+
+
+
+// 释放链表内存
+void FreeList(SortList* L);
+
+// 修改单词
+void ModifyWord(SortList* L, const char* target, Word newWord);
 
 
 #endif // !DICTIONARY_H
