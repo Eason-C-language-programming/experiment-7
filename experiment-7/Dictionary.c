@@ -42,3 +42,4 @@ void InputWords(SortList* L) {
 		ListInsert(L, w);
 	}
 }
+
