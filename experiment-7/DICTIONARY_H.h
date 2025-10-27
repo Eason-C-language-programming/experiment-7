@@ -60,4 +60,5 @@ void FreeList(SortList* L);
 void ModifyWord(SortList* L, const char* target, Word newWord);
 
 
+
 #endif // !DICTIONARY_H

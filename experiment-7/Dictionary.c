@@ -48,25 +48,55 @@ void SortListByWord(SortList* L) {
 	}
 }
 
+
 // 插入单词
 void InsertWord(SortList* L, Word w) {
+	if (L == NULL) {
+		printf("列表未初始化！\n");
+		return;
+	}
+	if (w.word[0] >= 'A' && w.word[0]<='Z'){
+		w.word[0]=w.word[0]+32; //转换为小写字母
+	}
+	Node* check = (Node*)malloc(sizeof(Node));
+	if (check == NULL) {
+		printf("检查内存分配失败！\n");
+		return;
+	}
+	check->next = L->head;
+	while (check != NULL) {
+		if(strcmp(check->data.word,w.word)==0){
+			printf("单词已存在，插入失败！\n");
+			free(check);
+			return;
+		}
+		check = check->next;
+	}
 	Node* newNode = (Node*)malloc(sizeof(Node));
 	if (newNode == NULL) {
-		printf("内存分配失败！\n");
-		exit(-1);
+		printf("内存分配失败！");
+		return;
 	}
-	newNode->next = NULL;
+	
 	newNode->data = w;
-	if (L->head == NULL || strcmp(w.word, L->head->data.word) < 0) {
-		newNode->next = L->head;
+	newNode->next = L->head;
+
+	Node* prev = NULL;
+	Node* curr = L->head;
+
+	while(curr != NULL && strcmp(curr->data.word, w.word) < 0) {// 找到第一个大于等于 w.word 的位置
+		prev = curr;
+		curr = curr->next;
+	}
+	if(prev == NULL){
 		L->head = newNode;
-	} else {
-		Node* current = L->head;
-		while (current->next != NULL && strcmp(current->next->data.word, w.word) < 0) {
-			current = current->next;
-		}
-		newNode->next = current->next;
-		current->next = newNode;
+	}else{
+		newNode->next = curr;
+		prev->next = newNode;
 	}
 	L->length++;
+	printf("单词插入成功！\n");
 }
+
+
+
