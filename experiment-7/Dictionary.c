@@ -98,5 +98,67 @@ void InsertWord(SortList* L, Word w) {
 	printf("单词插入成功！\n");
 }
 
+//显示单词信息
+void DisplayWord(SortList* L) {
+	if (L == NULL) {
+		printf("列表未初始化！\n");
+		return;
+	}
+	Node* curr = L->head;
+	for(int i = 0; i < L->length; i++) {
+		printf("第%d个单词\n", i+1);
+		printf("单词: %s\n", curr->data.word);
+		printf("词性: %s  ", curr->data.partOfSpeech);
+		printf("中文释义: %s\n", curr->data.ChineseMeaning);
+		printf("-----------------------\n");
+		curr = curr->next;
+	}
+}
+
+void FindWord(SortList* L, const char* target) {
+	if (L == NULL) {
+		printf("列表未初始化！\n");
+		return;
+	}
+	int choice;
+	printf("查找单词: %s\n", target);
+	printf("1. 模糊查找\n");
+	printf("2. 精确查找\n");
+	printf("请输入您的选择: ");
+	scanf("%d", &choice);
+	getchar(); // 清除缓冲区换行符
+	Node* curr = L->head;
+	
+	switch(choice){
+		case 1:
+			while (curr != NULL) {
+				if (strstr(curr->data.word, target) != NULL) {
+					printf("找到单词: %s\n", curr->data.word);
+					printf("词性: %s  ", curr->data.partOfSpeech);
+					printf("中文释义: %s\n", curr->data.ChineseMeaning);
+					printf("-----------------------\n");
+				}
+			}
+			break;
+		case 2:
+			while (curr != NULL) {
+				if (strcmp(curr->data.word, target) == 0) {
+					printf("找到单词: %s\n", curr->data.word);
+					printf("词性: %s  ", curr->data.partOfSpeech);
+					printf("中文释义: %s\n", curr->data.ChineseMeaning);
+					printf("-----------------------\n");
+				}
+			}
+			break;
+		default:
+			printf("无效选择！\n");
+			FindWord(L, target); // 递归调用
+			break;
+	}
+	return;
+}
+
+
+
 
 
