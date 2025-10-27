@@ -27,9 +27,6 @@ typedef struct {
 // 初始化链表
 void ListInit(SortList* L);
 
-// 插入节点
-void ListInsert(SortList* L, Word w);
-
 // 输入多个单词
 void InputWords(SortList* L);
 

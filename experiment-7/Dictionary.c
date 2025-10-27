@@ -10,18 +10,9 @@ void ListInit(SortList* L) {
 	L->length = 0;
 }
 
-void ListInsert(SortList* L, Word w) {
-	Node* newNode = (Node*)malloc(sizeof(Node));
-	if (newNode == NULL) {
-		printf("内存分配失败！\n");
-		exit(-1);
-	}
-	newNode->data = w;
-	newNode->next = L->head;
-	L->head = newNode;
-	L->length++;
-}
 
+
+// 输入多个单词
 void InputWords(SortList* L) {
 	int n;
 	printf("请输入要添加的单词数量: ");
@@ -43,3 +34,39 @@ void InputWords(SortList* L) {
 	}
 }
 
+// 链表排序
+void SortListByWord(SortList* L) {
+	if (L->length < 2) return; // 少于两个元素无需排序
+	for (Node* i = L->head; i != NULL; i = i->next) {
+		for (Node* j = i->next; j != NULL; j = j->next) {
+			if (strcmp(i->data.word, j->data.word) > 0) {
+				Word temp = i->data;
+				i->data = j->data;
+				j->data = temp;
+			}
+		}
+	}
+}
+
+// 插入单词
+void InsertWord(SortList* L, Word w) {
+	Node* newNode = (Node*)malloc(sizeof(Node));
+	if (newNode == NULL) {
+		printf("内存分配失败！\n");
+		exit(-1);
+	}
+	newNode->next = NULL;
+	newNode->data = w;
+	if (L->head == NULL || strcmp(w.word, L->head->data.word) < 0) {
+		newNode->next = L->head;
+		L->head = newNode;
+	} else {
+		Node* current = L->head;
+		while (current->next != NULL && strcmp(current->next->data.word, w.word) < 0) {
+			current = current->next;
+		}
+		newNode->next = current->next;
+		current->next = newNode;
+	}
+	L->length++;
+}
