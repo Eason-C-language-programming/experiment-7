@@ -95,23 +95,6 @@ void InsertWord(SortList* L, Word w) {
 		prev->next = newNode;
 	}
 	L->length++;
-}
-
-// 显示单词
-void DisplayWords(SortList* L) {
-	if (L == NULL) {
-		printf("链表未初始化！\n");
-		return;
-	}
-	Node* current = L->head;
-	while (current != NULL) {
-		printf("%s  %s  %s\n", current->data.word, current->data.partOfSpeech, current->data.ChineseMeaning);
-		current = current->next;
-	}
-}
-
-// 查找单词
-=======
 	printf("单词插入成功！\n");
 }
 
@@ -172,11 +155,5 @@ void FindWord(SortList* L, const char* target) {
 			FindWord(L, target); // 递归调用
 			break;
 	}
-	return;
+	L->length++;
 }
-
-
-
-
-
->>>>>>> 082b198a36919bc1577f44e12b99f1bc765e75b8
