@@ -40,7 +40,7 @@ void InsertWord(SortList* L, Word w);
 void DisplayWords(SortList* L);
 
 // 查找单词
-Word* FindWord(SortList* L, const char* target);
+void FindWord(SortList* L, const char* target);
 
 // 删除单词
 void DeleteWord(SortList* L, const char* target);
@@ -51,13 +51,12 @@ void SaveToFile(SortList* L, const char* filename);
 // 从文件加载单词
 SortList* LoadFromFile(const char* filename);
 
-
-
 // 释放链表内存
 void FreeList(SortList* L);
 
 // 修改单词
 void ModifyWord(SortList* L, const char* target, Word newWord);
+
 
 
 #endif // !DICTIONARY_H
