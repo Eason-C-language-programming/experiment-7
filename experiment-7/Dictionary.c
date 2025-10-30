@@ -70,3 +70,18 @@ void InsertWord(SortList* L, Word w) {
 	}
 	L->length++;
 }
+
+// 显示单词
+void DisplayWords(SortList* L) {
+	if (L == NULL) {
+		printf("链表未初始化！\n");
+		return;
+	}
+	Node* current = L->head;
+	while (current != NULL) {
+		printf("%s  %s  %s\n", current->data.word, current->data.partOfSpeech, current->data.ChineseMeaning);
+		current = current->next;
+	}
+}
+
+// 查找单词
