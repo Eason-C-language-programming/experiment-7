@@ -106,11 +106,10 @@ void DisplayWord(SortList* L) {
 	}
 	Node* curr = L->head;
 	for(int i = 0; i < L->length; i++) {
-		printf("第%d个单词\n", i+1);
-		printf("单词: %s\n", curr->data.word);
-		printf("词性: %s  ", curr->data.partOfSpeech);
-		printf("中文释义: %s\n", curr->data.ChineseMeaning);
-		printf("-----------------------\n");
+		printf("第%d个单词：", i+1);
+		printf("%s", curr->data.word);
+		printf(" %s. ", curr->data.partOfSpeech);
+		printf("%s\n", curr->data.ChineseMeaning);
 		curr = curr->next;
 	}
 }
@@ -133,20 +132,18 @@ void FindWord(SortList* L, const char* target) {
 		case 1:
 			while (curr != NULL) {
 				if (strstr(curr->data.word, target) != NULL) {
-					printf("找到单词: %s\n", curr->data.word);
-					printf("词性: %s  ", curr->data.partOfSpeech);
-					printf("中文释义: %s\n", curr->data.ChineseMeaning);
-					printf("-----------------------\n");
+					printf("找到单词\n %s  ", curr->data.word);
+					printf(" %s. ", curr->data.partOfSpeech);
+					printf("%s\n", curr->data.ChineseMeaning);
 				}
 			}
 			break;
 		case 2:
 			while (curr != NULL) {
 				if (strcmp(curr->data.word, target) == 0) {
-					printf("找到单词: %s\n", curr->data.word);
-					printf("词性: %s  ", curr->data.partOfSpeech);
-					printf("中文释义: %s\n", curr->data.ChineseMeaning);
-					printf("-----------------------\n");
+					printf("找到单词\n %s\n", curr->data.word);
+					printf(" %s. ", curr->data.partOfSpeech);
+					printf("%s\n", curr->data.ChineseMeaning);
 				}
 			}
 			break;
@@ -155,5 +152,11 @@ void FindWord(SortList* L, const char* target) {
 			FindWord(L, target); // 递归调用
 			break;
 	}
+	printf("查找结束。\n");
 	L->length++;
+}
+
+// 删除单词
+void DeleteWord(SortList* L, const char* target) {
+	
 }
