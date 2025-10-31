@@ -158,5 +158,9 @@ void FindWord(SortList* L, const char* target) {
 
 // 删除单词
 void DeleteWord(SortList* L, const char* target) {
+	if (L == NULL) {
+		printf("列表未初始化！\n");
+		return;
+	}
 	
 }
