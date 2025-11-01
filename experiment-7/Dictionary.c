@@ -24,6 +24,7 @@ void InputWords(SortList* L) {
 		printf("单词: ");
 		fgets(w.word, sizeof(w.word), stdin);
 		w.word[strcspn(w.word, "\n")] = 0; // 去除换行符
+		ToLowerCase(w.word); // 转换为小写字母
 		printf("词性: ");
 		fgets(w.partOfSpeech, sizeof(w.partOfSpeech), stdin);
 		w.partOfSpeech[strcspn(w.partOfSpeech, "\n")] = 0; // 去除换行符
@@ -55,14 +56,9 @@ void InsertWord(SortList* L, Word w) {
 		printf("列表未初始化！\n");
 		return;
 	}
-	if (w.word[0] >= 'A' && w.word[0]<='Z'){
-		w.word[0]=w.word[0]+32; //转换为小写字母
-	}
-	Node* check = (Node*)malloc(sizeof(Node));
-	if (check == NULL) {
-		printf("检查内存分配失败！\n");
-		return;
-	}
+	ToLowerCase(w.word); // 转换为小写字母
+	Node* check = L->head;
+	
 	check->next = L->head;
 	while (check != NULL) {
 		if(strcmp(check->data.word,w.word)==0){
@@ -99,7 +95,7 @@ void InsertWord(SortList* L, Word w) {
 }
 
 //显示单词信息
-void DisplayWord(SortList* L) {
+void DisplayWords(SortList* L) {
 	if (L == NULL) {
 		printf("列表未初始化！\n");
 		return;
@@ -119,6 +115,9 @@ void FindWord(SortList* L, const char* target) {
 		printf("列表未初始化！\n");
 		return;
 	}
+
+	
+
 	int choice;
 	printf("查找单词: %s\n", target);
 	printf("1. 模糊查找\n");
@@ -162,5 +161,51 @@ void DeleteWord(SortList* L, const char* target) {
 		printf("列表未初始化！\n");
 		return;
 	}
+	Node* curr = L->head;
+	Node* prev = NULL;
+	while(curr != NULL) {
+		if (strcmp(curr->data.word, target) == 0) {
+			if (prev == NULL) {
+				L->head = curr->next; // 删除头节点
+			} else {
+				prev->next = curr->next; // 删除中间或尾节点
+			}
+			free(curr);
+			L->length--;
+			printf("单词 %s 删除成功！\n", target);
+			return;
+		}
+		prev = curr;
+		curr = curr->next;
+	}
+	printf("单词 %s 不存在，删除失败！\n", target);
+}
+
+void SaveToFile(SortList* L, const char* filename) {
+	if (L == NULL) {
+		printf("列表未初始化！\n");
+		return;
+	}
+	FILE* file = fopen(filename, "w");
+	if (file == NULL) {
+		printf("无法打开文件 %s 进行写入！\n", filename);
+		return;
+	}
+	Node* curr = L->head;
+	while (curr != NULL) {
+		fprintf(file, "%s   %s. %s\n", curr->data.word, curr->data.partOfSpeech, curr->data.ChineseMeaning);
+		curr = curr->next;
+	}
+	fclose(file);
+	printf("单词已保存到文件 %s\n", filename);
+}
+
+SortList* LoadFromFile(const char* filename) {
+	FILE* fp = fopen(filename, "r");
+	if(fp == NULL){
+		printf("无法打开文件 %s 进行读取！\n", filename);
+		return NULL;
+	}
 	
 }
+

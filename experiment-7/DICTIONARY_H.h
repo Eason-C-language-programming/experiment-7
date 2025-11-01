@@ -57,6 +57,7 @@ void FreeList(SortList* L);
 // 修改单词
 void ModifyWord(SortList* L, const char* target, Word newWord);
 
-
+// 单词强制转换成小写字母
+void ToLowerCase(char* str);
 
 #endif // !DICTIONARY_H
