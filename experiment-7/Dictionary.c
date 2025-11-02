@@ -25,6 +25,11 @@ void InputWords(SortList* L) {
 		fgets(w.word, sizeof(w.word), stdin);
 		w.word[strcspn(w.word, "\n")] = 0; // 去除换行符
 		ToLowerCase(w.word); // 转换为小写字母
+		if(w.word[0]!='a'&&w.word[0]!='b'&&w.word[0]!='c'&&w.word[0]!='d'&&w.word[0]!='e'&&w.word[0]!='f'){
+			printf("单词首字母必须为小写字母a-f，请重新输入该单词。\n");
+			i--;
+			continue;
+		}
 		printf("词性: ");
 		fgets(w.partOfSpeech, sizeof(w.partOfSpeech), stdin);
 		w.partOfSpeech[strcspn(w.partOfSpeech, "\n")] = 0; // 去除换行符
@@ -57,6 +62,10 @@ void InsertWord(SortList* L, Word w) {
 		return;
 	}
 	ToLowerCase(w.word); // 转换为小写字母
+	if(w.word[0]!='a'&&w.word[0]!='b'&&w.word[0]!='c'&&w.word[0]!='d'&&w.word[0]!='e'&&w.word[0]!='f'){
+			printf("单词首字母必须为小写字母a-f，请重新输入该单词。\n");
+			return;
+		}
 	Node* check = L->head;
 	
 	check->next = L->head;
@@ -193,7 +202,7 @@ void SaveToFile(SortList* L, const char* filename) {
 	}
 	Node* curr = L->head;
 	while (curr != NULL) {
-		fprintf(file, "%s   %s. %s\n", curr->data.word, curr->data.partOfSpeech, curr->data.ChineseMeaning);
+		fprintf(file, "%s %s. %s\n", curr->data.word, curr->data.partOfSpeech, curr->data.ChineseMeaning);
 		curr = curr->next;
 	}
 	fclose(file);
@@ -206,6 +215,60 @@ SortList* LoadFromFile(const char* filename) {
 		printf("无法打开文件 %s 进行读取！\n", filename);
 		return NULL;
 	}
-	
+	SortList* L = (SortList*)malloc(sizeof(SortList));
+	ListInit(L);
+	Word w;
+	while (fscanf(fp, "%s %[^.]. %[^\n]", w.word, w.partOfSpeech, w.ChineseMeaning) == 3) {
+		SortList templist;
+		ListInit(&templist);
+		InsertWord(&templist, w);
+		printf("%s %s. %s\n", w.word, w.partOfSpeech, w.ChineseMeaning);
+	}
+	if(feof(fp)){
+		printf("文件读取结束！\n");
+	}else{
+		printf("文件 %s 读取错误！\n", filename);
+	}
+	fclose(fp);
+	return L;
+}
+
+void FreeList(SortList* L) {
+	if (L == NULL) {
+		return;
+	}
+	Node* curr = L->head;
+	while (curr != NULL) {
+		Node* temp = curr;
+		curr = curr->next;
+		free(temp);
+	}
+	free(L);
+	printf("内存已释放！\n");
+}
+
+void ModifyWord(SortList* L, const char* target, Word newWord) {
+	if(L == NULL) {
+		printf("列表未初始化！\n");
+		return;
+	}
+	Node* curr = L->head;
+	while(curr != NULL) {
+		if (strcmp(curr->data.word, target) == 0) {
+			curr->data = newWord;
+			printf("单词 %s 修改成功！\n", target);
+			return;
+		}
+		curr = curr->next;
+	}
+	printf("单词 %s 不存在，修改失败！\n", target);
+}
+
+void ToLowerCase(char* str) {
+	for (int i = 0; str[i]; i++) {
+		if (str[i] >= 'A' && str[i] <= 'Z') {
+			str[i] += ('a' - 'A');
+		}
+	}
 }
 
