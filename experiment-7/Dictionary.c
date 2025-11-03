@@ -68,7 +68,7 @@ void InputWords(SortList* L) {
 		w.ChineseMeaning[strcspn(w.ChineseMeaning, "\n")] = '\0'; // 去除换行符
 
 		// 将新单词插入到链表中
-		InsertSorted(L, w);
+		InsertWord(L, w);
 	}
 
 }
@@ -96,7 +96,7 @@ void InsertWord(SortList* L, Word w){
 		printf("链表未初始化\n");
 		return;
 	}
-	ToLowerCase(w.word); // 转换为小写字母
+	ToLowerCase(w.word); 
 	if(w.word[0] != 'a'&& w.word[0] != 'b'&& w.word[0] != 'c'&& w.word[0] != 'd'&& w.word[0] != 'e'&& w.word[0] != 'f'){
 		printf("单词必须以字母a-f开头，插入失败\n");
 		return;
@@ -123,16 +123,17 @@ void InsertWord(SortList* L, Word w){
 		curr = curr->next;
 	}
 	
-	if(prev == NULL){// 插入到链表头部
+	if(prev == NULL){
 		newNode->next = L->head;
 		L->head = newNode;
 	}
-	else{// 插入到链表中间或尾部
+	else{
 		prev->next = newNode;
 		newNode->next = curr;
 	}
 	L->length++;
-	printf("单词 %s 已成功插入\n", w.word);
+	SaveToFile(L, FILE_NAME);
+	printf("单词 %s 已成功插入并保存\n", w.word);
 }
 
 void DisplayWords(SortList* L) {
@@ -205,7 +206,8 @@ void DeleteWord(SortList* L, const char* target) {
 	Node* curr = L->head;
 	Node* prev = NULL;
 	while(curr != NULL){
-		if(strcmp(curr->data.word, lowerTarget) == 0){
+		if(strcmp(curr->data.word, lowerTarget) == 0){//strcmp比较字符串是否相等,返回0表示相等
+
 			if(prev == NULL){// 删除头节点
 				L->head = curr->next;
 			}
@@ -214,7 +216,8 @@ void DeleteWord(SortList* L, const char* target) {
 			}
 			free(curr);
 			L->length--;
-			printf("单词 %s 已成功删除\n", target);
+			SaveToFile(L, FILE_NAME);
+			printf("单词 %s 已成功删除，并且保存到文件\n", target);
 			return;
 		}
 		prev = curr;
@@ -270,20 +273,25 @@ SortList* LoadFromFile(const char* filename) {
 		}
 
 		if(strlen(w.word) > 0){
-			InsertWords(L, w);
-
-			ToLowerCase(w.word);
-			Node* check = L->head;
-			int exists = 0;
-			while(check != NULL){
-				if(strcmp(check->data.word, w.word) == 0){
-					exists = 1;
-					break;
-				}
-				check = check->next;
+			Node* newNode = (Node*)malloc(sizeof(Node));
+			if(newNode == NULL){
+				printf("内存分配失败，跳过单词 %s\n", w.word);
+				continue;
 			}
-			if(!exists){
-				InsertWords(L, w);
+			newNode->data = w;
+
+			Node* prev = NULL;
+			Node* curr = L->head;
+			while(curr != NULL && strcmp(curr->data.word, w.word) < 0){
+				prev = curr;
+				curr = curr->next;
+			}
+			if(prev == NULL){
+				newNode->next = L->head;
+				L->head = newNode;
+			}else{
+				prev->next = newNode;
+				newNode->next = curr;			
 			}
 		}
 		else{
@@ -311,7 +319,7 @@ void FreeList(SortList* L) {
 }
 
 
-void ModifyWord(SortList* L, const char* target) {
+void ModifyWord(SortList* L, const char* target, Word newWord) {
 	if(L == NULL || L->head == NULL){
 		printf("链表为空，无单词可修改\n");
 		return;
@@ -324,14 +332,11 @@ void ModifyWord(SortList* L, const char* target) {
 	while(check != NULL){
 		if(strcmp(check->data.word, lowerTarget) == 0){
 			printf("找到单词: %s %s. %s\n", check->data.word, check->data.partOfSpeech, check->data.ChineseMeaning);
-			printf("请输入新的词性: ");
-			scanf("%s", check->data.partOfSpeech);
-			getchar(); // 清除缓冲区的换行符
-			printf("请输入新的中文释义: ");
-			fgets(check->data.ChineseMeaning, sizeof(check->data.ChineseMeaning), stdin);
-			check->data.ChineseMeaning[strcspn(check->data.ChineseMeaning, "\n")] = '\0'; // 去除换行符
-			printf("单词 %s 已成功修改\n", target);
-			return;
+			strcpy(check->data.partOfSpeech, newWord.partOfSpeech);
+			strcpy(check->data.ChineseMeaning, newWord.ChineseMeaning);
+			printf("单词 %s 已成功修改为: %s %s. %s, 新的中文释义为: %s\n", target, check->data.word, check->data.partOfSpeech, check->data.ChineseMeaning, newWord.ChineseMeaning);
+			SaveToFile(L, FILE_NAME);
+			break;
 		}
 		check = check->next;
 	}
@@ -341,7 +346,7 @@ void ModifyWord(SortList* L, const char* target) {
 }
 
 
-void SaveToFile2(SortList* L, const char* filename){
+void SelectWordsSaveToFile(SortList* L, const char* filename){
 	FILE* fp = fopen(filename, "w");
 	if(fp == NULL){
 		printf("文件打开失败，无法保存单词\n");
@@ -357,4 +362,8 @@ void SaveToFile2(SortList* L, const char* filename){
 	}
 	printf("首字母为a c e f的单词已保存到文件 %s\n", filename);
 	fclose(fp);
+}
+
+void SaveWordsToFileImmediately(SortList* L, const char* filename){
+
 }

@@ -61,5 +61,6 @@ void ModifyWord(SortList* L, const char* target, Word newWord);
 void ToLowerCase(char* str);
 
 // 选择首字母为a c e f的单词并保存到文件
-void SaveToFile2(SortList* L, const char* filename);
+void SelectWordsSaveToFile(SortList* L, const char* filename);
+
 #endif // !DICTIONARY_H
