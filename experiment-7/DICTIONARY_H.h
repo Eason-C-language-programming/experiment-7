@@ -60,4 +60,6 @@ void ModifyWord(SortList* L, const char* target, Word newWord);
 // 单词强制转换成小写字母
 void ToLowerCase(char* str);
 
+// 选择首字母为a c e f的单词并保存到文件
+void SaveToFile2(SortList* L, const char* filename);
 #endif // !DICTIONARY_H

@@ -341,3 +341,20 @@ void ModifyWord(SortList* L, const char* target) {
 }
 
 
+void SaveToFile2(SortList* L, const char* filename){
+	FILE* fp = fopen(filename, "w");
+	if(fp == NULL){
+		printf("文件打开失败，无法保存单词\n");
+		return;
+	}
+
+	Node* curr = L->head;
+	while(curr != NULL){
+		if(curr->data.word[0] == 'a' || curr->data.word[0] == 'c' || curr->data.word[0] == 'e' || curr->data.word[0] == 'f'){
+			fprintf(fp, "%s %s. %s\n", curr->data.word, curr->data.partOfSpeech, curr->data.ChineseMeaning);
+		}
+		curr = curr->next;
+	}
+	printf("首字母为a c e f的单词已保存到文件 %s\n", filename);
+	fclose(fp);
+}
