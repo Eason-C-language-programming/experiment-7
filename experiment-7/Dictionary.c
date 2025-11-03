@@ -1,235 +1,298 @@
 #define _CRT_SECURE_NO_WARNINGS 1
 #include "DICTIONARY_H.h"
 
-void ListInit(SortList* L) {
-	if (L == NULL) {
-		printf("内存分配失败！\n");
-		exit(-1);
+#define FILE_NAME "dictionary.txt"
+void ListInit(SortList* L)
+{
+	if(L == NULL)
+	{
+		printf("链表初始化失败");
+		return;
 	}
 	L->head = NULL;
 	L->length = 0;
 }
 
+void ToLowerCase(char* str) {
+	if (str == NULL) return;  // 防止空指针访问
+	for (int i = 0; str[i] != '\0'; i++) {
+		if (str[i] >= 'A' && str[i] <= 'Z') {
+			str[i] += 32;  // ASCII码：大写转小写（差值32）
+		}
+	}
+}
 
+void SaveToFile(SortList* L, const char* filename) {
+	if (L == NULL || filename == NULL) {
+		printf("传入参数错误");
+		return;
+	}
+	FILE* fp = fopen(filename, "w");
+	if (fp == NULL) {
+		printf("文件打开失败");
+		return;
+	}
+	Node* current = L->head;
+	while (current != NULL) {
+		fprintf(fp, "%s %s. %s\n", current->data.word, current->data.partOfSpeech, current->data.ChineseMeaning);	
+		current = current->next;
+	}
+	fclose(fp);
+	printf("单词已保存到文件 %s\n", filename);
+}
 
-// 输入多个单词
 void InputWords(SortList* L) {
 	int n;
 	printf("请输入要添加的单词数量: ");
 	scanf("%d", &n);
-	getchar(); // 清除缓冲区换行符
-	for (int i = 0; i < n; i++) {
+	getchar(); // 清除缓冲区的换行符
+
+	for(int i = 0; i < n; i++){
 		Word w;
 		printf("请输入第 %d 个单词的信息:\n", i + 1);
 		printf("单词: ");
 		fgets(w.word, sizeof(w.word), stdin);
-		w.word[strcspn(w.word, "\n")] = 0; // 去除换行符
+		w.word[strcspn(w.word, "\n")] = '\0'; // 去除换行符
 		ToLowerCase(w.word); // 转换为小写字母
-		if(w.word[0]!='a'&&w.word[0]!='b'&&w.word[0]!='c'&&w.word[0]!='d'&&w.word[0]!='e'&&w.word[0]!='f'){
-			printf("单词首字母必须为小写字母a-f，请重新输入该单词。\n");
+
+		if(w.word[0] != 'a'&& w.word[0] != 'b'&& w.word[0] != 'c'&& w.word[0] != 'd'&& w.word[0] != 'e'&& w.word[0] != 'f'){
+			printf("单词必须以字母a-f开头，请重新输入第 %d 个单词的信息:\n", i + 1);
 			i--;
 			continue;
 		}
 		printf("词性: ");
 		fgets(w.partOfSpeech, sizeof(w.partOfSpeech), stdin);
-		w.partOfSpeech[strcspn(w.partOfSpeech, "\n")] = 0; // 去除换行符
-		printf("中文释义: ");
+		w.partOfSpeech[strcspn(w.partOfSpeech, "\n")] = '\0'; // 去除换行符
+		printf("中文意思: ");
 		fgets(w.ChineseMeaning, sizeof(w.ChineseMeaning), stdin);
-		w.ChineseMeaning[strcspn(w.ChineseMeaning, "\n")] = 0; // 去除换行符
-		ListInsert(L, w);
+		w.ChineseMeaning[strcspn(w.ChineseMeaning, "\n")] = '\0'; // 去除换行符
+
+		// 将新单词插入到链表中
+		InsertSorted(L, w);
 	}
+
 }
 
-// 链表排序
 void SortListByWord(SortList* L) {
-	if (L->length < 2) return; // 少于两个元素无需排序
-	for (Node* i = L->head; i != NULL; i = i->next) {
-		for (Node* j = i->next; j != NULL; j = j->next) {
-			if (strcmp(i->data.word, j->data.word) > 0) {
+	if (L == NULL || L->head == NULL || L->head->next == NULL) {
+		printf("链表为空或只有一个节点，无需排序");
+		return;
+	}
+	for(Node* i = L->head; i != NULL; i = i->next) {
+		for(Node* j = i->next; j != NULL; j = j->next) {
+			if(strcmp(i->data.word, j->data.word) > 0) {
 				Word temp = i->data;
 				i->data = j->data;
 				j->data = temp;
 			}
 		}
 	}
+	printf("单词已按字母顺序排序");
+	SaveToFile(L, FILE_NAME);
 }
 
-
-// 插入单词
-void InsertWord(SortList* L, Word w) {
-	if (L == NULL) {
-		printf("列表未初始化！\n");
+void InsertWord(SortList* L, Word w){
+	if(L==NULL){
+		printf("链表未初始化\n");
 		return;
 	}
 	ToLowerCase(w.word); // 转换为小写字母
-	if(w.word[0]!='a'&&w.word[0]!='b'&&w.word[0]!='c'&&w.word[0]!='d'&&w.word[0]!='e'&&w.word[0]!='f'){
-			printf("单词首字母必须为小写字母a-f，请重新输入该单词。\n");
-			return;
-		}
+	if(w.word[0] != 'a'&& w.word[0] != 'b'&& w.word[0] != 'c'&& w.word[0] != 'd'&& w.word[0] != 'e'&& w.word[0] != 'f'){
+		printf("单词必须以字母a-f开头，插入失败\n");
+		return;
+	}
 	Node* check = L->head;
-	
-	check->next = L->head;
-	while (check != NULL) {
-		if(strcmp(check->data.word,w.word)==0){
-			printf("单词已存在，插入失败！\n");
-			free(check);
+	while(check != NULL){
+		if(strcmp(check->data.word, w.word) == 0){
+			printf("单词已存在，插入失败\n");
 			return;
 		}
 		check = check->next;
 	}
 	Node* newNode = (Node*)malloc(sizeof(Node));
-	if (newNode == NULL) {
-		printf("内存分配失败！");
+	if(newNode == NULL){
+		printf("内存分配失败，插入失败\n");
 		return;
 	}
-	
 	newNode->data = w;
-	newNode->next = L->head;
 
 	Node* prev = NULL;
 	Node* curr = L->head;
-
-	while(curr != NULL && strcmp(curr->data.word, w.word) < 0) {// 找到第一个大于等于 w.word 的位置
+	while(curr != NULL && strcmp(curr->data.word, w.word) < 0){
 		prev = curr;
 		curr = curr->next;
 	}
-	if(prev == NULL){
+	
+	if(prev == NULL){// 插入到链表头部
+		newNode->next = L->head;
 		L->head = newNode;
-	}else{
-		newNode->next = curr;
+	}
+	else{// 插入到链表中间或尾部
 		prev->next = newNode;
+		newNode->next = curr;
 	}
 	L->length++;
-	printf("单词插入成功！\n");
+	printf("单词 %s 已成功插入\n", w.word);
 }
 
-//显示单词信息
 void DisplayWords(SortList* L) {
-	if (L == NULL) {
-		printf("列表未初始化！\n");
+	if (L == NULL || L->head == NULL) {
+		printf("链表为空，无单词可显示\n");
 		return;
 	}
-	Node* curr = L->head;
-	for(int i = 0; i < L->length; i++) {
-		printf("第%d个单词：", i+1);
-		printf("%s", curr->data.word);
-		printf(" %s. ", curr->data.partOfSpeech);
-		printf("%s\n", curr->data.ChineseMeaning);
-		curr = curr->next;
+	printf("当前单词列表:\n");
+	Node* current = L->head;
+	while (current != NULL) {
+		printf("%s %s. %s\n", current->data.word, current->data.partOfSpeech, current->data.ChineseMeaning);
+		current = current->next;
 	}
 }
 
 void FindWord(SortList* L, const char* target) {
-	if (L == NULL) {
-		printf("列表未初始化！\n");
+	if (L == NULL || L->head == NULL) {
+		printf("链表为空，无单词可查找\n");
 		return;
 	}
-
-	
-
+	char lowerTarget[50];
+	strcpy(lowerTarget, target);
+	ToLowerCase(lowerTarget); // 转换为小写字母
 	int choice;
-	printf("查找单词: %s\n", target);
-	printf("1. 模糊查找\n");
-	printf("2. 精确查找\n");
-	printf("请输入您的选择: ");
+	printf("请选择查找方式:\n1. 精确查找\n2. 模糊查找\n请输入选项(1或2): ");
 	scanf("%d", &choice);
-	getchar(); // 清除缓冲区换行符
+	getchar(); // 清除缓冲区的换行符
 	Node* curr = L->head;
+	int found = 0;
+	switch (choice)
+	{
+	case 1:
+		while(curr!= NULL){
+			if(strcmp(curr->data.word, lowerTarget) == 0){
+				printf("找到单词: %s %s. %s\n", curr->data.word, curr->data.partOfSpeech, curr->data.ChineseMeaning);
+				found = 1;
+				break;
+			}
+			curr = curr->next;
+		}
+		break;
+	case 2:
+		while(curr!= NULL){
+			if(strstr(curr->data.word, lowerTarget) != NULL){
+				printf("找到单词: %s %s. %s\n", curr->data.word, curr->data.partOfSpeech, curr->data.ChineseMeaning);
+				found = 1;
+			}
+			curr = curr->next;
+		}
+		break;
 	
-	switch(choice){
-		case 1:
-			while (curr != NULL) {
-				if (strstr(curr->data.word, target) != NULL) {
-					printf("找到单词\n %s  ", curr->data.word);
-					printf(" %s. ", curr->data.partOfSpeech);
-					printf("%s\n", curr->data.ChineseMeaning);
-				}
-			}
-			break;
-		case 2:
-			while (curr != NULL) {
-				if (strcmp(curr->data.word, target) == 0) {
-					printf("找到单词\n %s\n", curr->data.word);
-					printf(" %s. ", curr->data.partOfSpeech);
-					printf("%s\n", curr->data.ChineseMeaning);
-				}
-			}
-			break;
-		default:
-			printf("无效选择！\n");
-			FindWord(L, target); // 递归调用
-			break;
+	default:
+		printf("无效选项，请重新输入\n");
+		break;
 	}
-	printf("查找结束。\n");
-	L->length++;
+	if(!found){
+		printf("未找到单词 %s\n", target);
+	}
+
 }
 
-// 删除单词
 void DeleteWord(SortList* L, const char* target) {
-	if (L == NULL) {
-		printf("列表未初始化！\n");
+	if(L == NULL || L->head == NULL){
+		printf("链表为空，无单词可删除\n");
 		return;
 	}
+	char lowerTarget[50];
+	strcpy(lowerTarget, target);
+	ToLowerCase(lowerTarget);
 	Node* curr = L->head;
 	Node* prev = NULL;
-	while(curr != NULL) {
-		if (strcmp(curr->data.word, target) == 0) {
-			if (prev == NULL) {
-				L->head = curr->next; // 删除头节点
-			} else {
-				prev->next = curr->next; // 删除中间或尾节点
+	while(curr != NULL){
+		if(strcmp(curr->data.word, lowerTarget) == 0){
+			if(prev == NULL){// 删除头节点
+				L->head = curr->next;
+			}
+			else{
+				prev->next = curr->next;
 			}
 			free(curr);
 			L->length--;
-			printf("单词 %s 删除成功！\n", target);
+			printf("单词 %s 已成功删除\n", target);
 			return;
 		}
 		prev = curr;
 		curr = curr->next;
 	}
-	printf("单词 %s 不存在，删除失败！\n", target);
-}
-
-void SaveToFile(SortList* L, const char* filename) {
-	if (L == NULL) {
-		printf("列表未初始化！\n");
-		return;
+	if(curr == NULL){
+		printf("未找到单词 %s\n", target);
 	}
-	FILE* file = fopen(filename, "w");
-	if (file == NULL) {
-		printf("无法打开文件 %s 进行写入！\n", filename);
-		return;
-	}
-	Node* curr = L->head;
-	while (curr != NULL) {
-		fprintf(file, "%s %s. %s\n", curr->data.word, curr->data.partOfSpeech, curr->data.ChineseMeaning);
-		curr = curr->next;
-	}
-	fclose(file);
-	printf("单词已保存到文件 %s\n", filename);
 }
 
 SortList* LoadFromFile(const char* filename) {
 	FILE* fp = fopen(filename, "r");
-	if(fp == NULL){
-		printf("无法打开文件 %s 进行读取！\n", filename);
+	if (fp == NULL) {
+		printf("文件打开失败，无法加载单词\n");
 		return NULL;
 	}
 	SortList* L = (SortList*)malloc(sizeof(SortList));
+	if (L == NULL) {
+		printf("内存分配失败，无法加载单词\n");
+		fclose(fp);
+		return NULL;
+	}
 	ListInit(L);
-	Word w;
-	while (fscanf(fp, "%s %[^.]. %[^\n]", w.word, w.partOfSpeech, w.ChineseMeaning) == 3) {
-		SortList templist;
-		ListInit(&templist);
-		InsertWord(&templist, w);
-		printf("%s %s. %s\n", w.word, w.partOfSpeech, w.ChineseMeaning);
+	char line[200];
+	while(fgets(line, sizeof(line), fp) != NULL){
+		line[strcspn(line, "\n")] = '\0'; // 去除换行符
+		if(strlen(line) == 0){
+			continue;
+		}
+		Word w;
+		char* p = line;
+		int word_Len = strcspn(p, " \t");
+		if(word_Len > 0){
+			strncpy(w.word, p, word_Len);
+			w.word[word_Len] = '\0';
+			p += word_Len;
+		}
+
+		p += strspn(p, " \t");
+		int pos_Len = strcspn(p, " \t");
+		if(pos_Len > 0){
+			strncpy(w.partOfSpeech, p, pos_Len);
+			w.partOfSpeech[pos_Len] = '\0';
+			p += pos_Len;
+		}
+
+		p += strspn(p, " \t");
+		int ChineseMeaning_Len = strcspn(p, "\n");
+		if(ChineseMeaning_Len > 0){
+			strncpy(w.ChineseMeaning, p, ChineseMeaning_Len);
+			w.ChineseMeaning[ChineseMeaning_Len] = '\0';
+			p += ChineseMeaning_Len;
+		}
+
+		if(strlen(w.word) > 0){
+			InsertWords(L, w);
+
+			ToLowerCase(w.word);
+			Node* check = L->head;
+			int exists = 0;
+			while(check != NULL){
+				if(strcmp(check->data.word, w.word) == 0){
+					exists = 1;
+					break;
+				}
+				check = check->next;
+			}
+			if(!exists){
+				InsertWords(L, w);
+			}
+		}
+		else{
+			printf("文件格式错误，跳过一行\n");
+		}
 	}
-	if(feof(fp)){
-		printf("文件读取结束！\n");
-	}else{
-		printf("文件 %s 读取错误！\n", filename);
-	}
+
 	fclose(fp);
+	printf("单词已从文件 %s 加载\n", filename);
 	return L;
 }
 
@@ -244,31 +307,37 @@ void FreeList(SortList* L) {
 		free(temp);
 	}
 	free(L);
-	printf("内存已释放！\n");
+	printf("链表内存已释放\n");
 }
 
-void ModifyWord(SortList* L, const char* target, Word newWord) {
-	if(L == NULL) {
-		printf("列表未初始化！\n");
+
+void ModifyWord(SortList* L, const char* target) {
+	if(L == NULL || L->head == NULL){
+		printf("链表为空，无单词可修改\n");
 		return;
 	}
-	Node* curr = L->head;
-	while(curr != NULL) {
-		if (strcmp(curr->data.word, target) == 0) {
-			curr->data = newWord;
-			printf("单词 %s 修改成功！\n", target);
+
+	Node* check = L->head;
+	char lowerTarget[50];
+	strcpy(lowerTarget, target);
+	ToLowerCase(lowerTarget);
+	while(check != NULL){
+		if(strcmp(check->data.word, lowerTarget) == 0){
+			printf("找到单词: %s %s. %s\n", check->data.word, check->data.partOfSpeech, check->data.ChineseMeaning);
+			printf("请输入新的词性: ");
+			scanf("%s", check->data.partOfSpeech);
+			getchar(); // 清除缓冲区的换行符
+			printf("请输入新的中文释义: ");
+			fgets(check->data.ChineseMeaning, sizeof(check->data.ChineseMeaning), stdin);
+			check->data.ChineseMeaning[strcspn(check->data.ChineseMeaning, "\n")] = '\0'; // 去除换行符
+			printf("单词 %s 已成功修改\n", target);
 			return;
 		}
-		curr = curr->next;
+		check = check->next;
 	}
-	printf("单词 %s 不存在，修改失败！\n", target);
+	if(check == NULL){
+		printf("未找到单词 %s\n", target);
+	}
 }
 
-void ToLowerCase(char* str) {
-	for (int i = 0; str[i]; i++) {
-		if (str[i] >= 'A' && str[i] <= 'Z') {
-			str[i] += ('a' - 'A');
-		}
-	}
-}
 
