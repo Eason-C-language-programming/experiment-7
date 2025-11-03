@@ -63,4 +63,6 @@ void ToLowerCase(char* str);
 // 选择首字母为a c e f的单词并保存到文件
 void SelectWordsSaveToFile(SortList* L, const char* filename);
 
+// 只添加到链表而不保存
+void InsertWordWithoutSave(SortList* L, Word w);
 #endif // !DICTIONARY_H

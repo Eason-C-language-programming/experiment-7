@@ -68,9 +68,10 @@ void InputWords(SortList* L) {
 		w.ChineseMeaning[strcspn(w.ChineseMeaning, "\n")] = '\0'; // 去除换行符
 
 		// 将新单词插入到链表中
-		InsertWord(L, w);
+		InsertWordWithoutSave(L, w);
 	}
-
+	SaveToFile(L, FILE_NAME);
+	printf("所有单词已成功添加并保存到文件\n");
 }
 
 void SortListByWord(SortList* L) {
@@ -273,26 +274,7 @@ SortList* LoadFromFile(const char* filename) {
 		}
 
 		if(strlen(w.word) > 0){
-			Node* newNode = (Node*)malloc(sizeof(Node));
-			if(newNode == NULL){
-				printf("内存分配失败，跳过单词 %s\n", w.word);
-				continue;
-			}
-			newNode->data = w;
-
-			Node* prev = NULL;
-			Node* curr = L->head;
-			while(curr != NULL && strcmp(curr->data.word, w.word) < 0){
-				prev = curr;
-				curr = curr->next;
-			}
-			if(prev == NULL){
-				newNode->next = L->head;
-				L->head = newNode;
-			}else{
-				prev->next = newNode;
-				newNode->next = curr;			
-			}
+			InsertWordWithoutSave(L, w);
 		}
 		else{
 			printf("文件格式错误，跳过一行\n");
@@ -300,8 +282,10 @@ SortList* LoadFromFile(const char* filename) {
 	}
 
 	fclose(fp);
+	SaveToFile(L, FILE_NAME);
 	printf("单词已从文件 %s 加载\n", filename);
 	return L;
+
 }
 
 void FreeList(SortList* L) {
@@ -364,6 +348,60 @@ void SelectWordsSaveToFile(SortList* L, const char* filename){
 	fclose(fp);
 }
 
-void SaveWordsToFileImmediately(SortList* L, const char* filename){
+void InsertWordWithoutSave(SortList* L, Word w){
+	if(L == NULL){
+		printf("链表为空，无法插入单词\n");
+		return;
+	}
+	ToLowerCase(w.word);
+	if(w.word[0] != 'a'&& w.word[0] != 'b'&& w.word[0] != 'c'&& w.word[0] != 'd'&& w.word[0] != 'e'&& w.word[0] != 'f'){
+		printf("单词必须以字母a-f开头，插入失败\n");
+		return;
+	}
+	Node* check = L->head;
+	while(check != NULL){
+		if(strcmp(check->data.word, w.word) == 0){
+			printf("单词已存在，插入失败\n");
+			return;
+		}
+		check = check->next;
+	}
 
+	Node* newNode = (Node*)malloc(sizeof(Node));
+	if(newNode == NULL){
+		printf("内存分配失败，插入失败\n");
+		return;
+	}
+	newNode->data = w;
+
+	Node* curr = L->head;
+	Node* prev = NULL;
+	while(curr != NULL && strcmp(curr->data.word, w.word) < 0){
+		prev = curr;
+		curr = curr->next;
+	}
+
+	if(prev == NULL){
+		newNode->next = L->head;
+		L->head = newNode;
+	}
+	else{
+		prev->next = newNode;
+		newNode->next = curr;
+	}
+	L->length++;
+	printf("单词 %s 已成功插入链表\n", w.word);
+}
+
+void menu(void){
+	printf("===== 英语词典管理系统 =====\n");
+	printf("1. 输入多个单词\n");
+	printf("2. 显示所有单词\n");
+	printf("3. 查找单词\n");
+	printf("4. 插入单词\n");
+	printf("5. 删除单词\n");
+	printf("6. 修改单词\n");
+	printf("7. 选择首字母为a c e f的单词并保存到文件\n");
+	printf("8. 退出系统\n");
+	printf("=========================\n");
 }
