@@ -34,7 +34,7 @@ void SaveToFile(SortList* L, const char* filename) {
 	}
 	Node* current = L->head;
 	while (current != NULL) {
-		fprintf(fp, "%s %s. %s\n", current->data.word, current->data.partOfSpeech, current->data.ChineseMeaning);	
+		fprintf(fp, "%s %s %s\n", current->data.word, current->data.partOfSpeech, current->data.ChineseMeaning);	
 		current = current->next;
 	}
 	fclose(fp);
@@ -232,7 +232,6 @@ void DeleteWord(SortList* L, const char* target) {
 SortList* LoadFromFile(const char* filename) {
 	FILE* fp = fopen(filename, "r");
 	if (fp == NULL) {
-		printf("文件打开失败或无字典文件，无法加载单词\n");
 		return NULL;
 	}
 	SortList* L = (SortList*)malloc(sizeof(SortList));
@@ -274,7 +273,8 @@ SortList* LoadFromFile(const char* filename) {
 		}
 
 		if(strlen(w.word) > 0){
-			InsertWordWithoutSave(L, w);
+			InsertWordSilent(L, w);
+
 		}
 		else{
 			printf("文件格式错误，跳过一行\n");
@@ -282,7 +282,6 @@ SortList* LoadFromFile(const char* filename) {
 	}
 
 	fclose(fp);
-	SaveToFile(L, FILE_NAME);
 	printf("单词已从文件 %s 加载\n", filename);
 	return L;
 
@@ -340,7 +339,7 @@ void SelectWordsSaveToFile(SortList* L, const char* filename){
 	Node* curr = L->head;
 	while(curr != NULL){
 		if(curr->data.word[0] == 'a' || curr->data.word[0] == 'c' || curr->data.word[0] == 'e' || curr->data.word[0] == 'f'){
-			fprintf(fp, "%s %s. %s\n", curr->data.word, curr->data.partOfSpeech, curr->data.ChineseMeaning);
+			fprintf(fp, "%s %s %s\n", curr->data.word, curr->data.partOfSpeech, curr->data.ChineseMeaning);
 		}
 		curr = curr->next;
 	}
@@ -391,6 +390,51 @@ void InsertWordWithoutSave(SortList* L, Word w){
 	}
 	L->length++;
 	printf("单词 %s 已成功插入链表\n", w.word);
+}
+
+void InsertWordSilent(SortList* L, Word w) {
+	if(L == NULL){
+		printf("链表为空，无法插入单词\n");
+		return;
+	}
+	ToLowerCase(w.word);
+	if(w.word[0] != 'a'&& w.word[0] != 'b'&& w.word[0] != 'c'&& w.word[0] != 'd'&& w.word[0] != 'e'&& w.word[0] != 'f'){
+		printf("单词必须以字母a-f开头，插入失败\n");
+		return;
+	}
+	Node* check = L->head;
+	while(check != NULL){
+		if(strcmp(check->data.word, w.word) == 0){
+			return;
+		}
+		check = check->next;
+	}
+
+	Node* newNode = (Node*)malloc(sizeof(Node));
+
+	if(newNode == NULL){
+		printf("内存分配失败，插入失败\n");
+		return;
+	}
+
+	newNode->data = w;
+
+	Node* curr = L->head;
+	Node* prev = NULL;
+	while(curr != NULL && strcmp(curr->data.word, w.word) < 0){
+		prev = curr;
+		curr = curr->next;
+	}
+	if(prev == NULL){
+		newNode->next = L->head;
+		L->head = newNode;
+	}
+	else{
+		prev->next = newNode;
+		newNode->next = curr;
+	}
+	L->length++;
+	
 }
 
 void menu(void){

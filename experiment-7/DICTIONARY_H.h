@@ -65,4 +65,7 @@ void SelectWordsSaveToFile(SortList* L, const char* filename);
 
 // 只添加到链表而不保存
 void InsertWordWithoutSave(SortList* L, Word w);
+
+// 静默插入单词
+void InsertWordSilent(SortList* L, Word w);
 #endif // !DICTIONARY_H
