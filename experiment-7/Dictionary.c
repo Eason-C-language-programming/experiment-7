@@ -232,7 +232,7 @@ void DeleteWord(SortList* L, const char* target) {
 SortList* LoadFromFile(const char* filename) {
 	FILE* fp = fopen(filename, "r");
 	if (fp == NULL) {
-		printf("文件打开失败，无法加载单词\n");
+		printf("文件打开失败或无字典文件，无法加载单词\n");
 		return NULL;
 	}
 	SortList* L = (SortList*)malloc(sizeof(SortList));
